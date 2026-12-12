@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  /* Tipografía Cyber-Brutalista */
+  --font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Paleta Black (Gama Cyan / Turquesa Pádel) */
+  --color-black-50: #e5ffff;
+  --color-black-100: #ccffff;
+  --color-black-200: #99ffff;
+  --color-black-300: #66ffff;
+  --color-black-400: #33ffff;
+  --color-black-500: #00ffff;
+  --color-black-600: #00cccc;
+  --color-black-700: #009999;
+  --color-black-800: #006666;
+  --color-black-900: #003333;
+  --color-black-950: #002424;
+
+  /* Paleta Space-Indigo */
+  --color-space-indigo-50: #f1eff5;
+  --color-space-indigo-100: #e2dfec;
+  --color-space-indigo-200: #c5bfd9;
+  --color-space-indigo-300: #a89fc6;
+  --color-space-indigo-400: #8b80b3;
+  --color-space-indigo-500: #6f609f;
+  --color-space-indigo-600: #584d80;
+  --color-space-indigo-700: #423960;
+  --color-space-indigo-800: #2c2640;
+  --color-space-indigo-900: #161320;
+  --color-space-indigo-950: #0f0d16;
+
+  /* Paleta Dusty-Grape */
+  --color-dusty-grape-50: #f0f0f4;
+  --color-dusty-grape-100: #e1e1ea;
+  --color-dusty-grape-200: #c4c4d4;
+  --color-dusty-grape-300: #a6a6bf;
+  --color-dusty-grape-400: #8989a9;
+  --color-dusty-grape-500: #6b6b94;
+  --color-dusty-grape-600: #565676;
+  --color-dusty-grape-700: #404059;
+  --color-dusty-grape-800: #2b2b3b;
+  --color-dusty-grape-900: #15151e;
+  --color-dusty-grape-950: #0f0f15;
+
+  /* Paleta Pale-Sky */
+  --color-pale-sky-50: #eef2f7;
+  --color-pale-sky-100: #dde4ee;
+  --color-pale-sky-200: #bac9de;
+  --color-pale-sky-300: #98aecd;
+  --color-pale-sky-400: #7593bd;
+  --color-pale-sky-500: #5378ac;
+  --color-pale-sky-600: #42608a;
+  --color-pale-sky-700: #324867;
+  --color-pale-sky-800: #213045;
+  --color-pale-sky-900: #111822;
+  --color-pale-sky-950: #0c1118;
+
+  /* Paleta White (Gama Berry / Magenta) */
+  --color-white-50: #f9ecf2;
+  --color-white-100: #f2d9e6;
+  --color-white-200: #e6b3cc;
+  --color-white-300: #d98cb3;
+  --color-white-400: #cc6699;
+  --color-white-500: #bf4080;
+  --color-white-600: #993366;
+  --color-white-700: #73264d;
+  --color-white-800: #4d1933;
+  --color-white-900: #260d1a;
+  --color-white-950: #1b0912;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-dusty-grape-50);
+  color: var(--color-space-indigo-950);
+}
+
+/* Fondo técnico con retícula sutil */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(196, 196, 212, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(196, 196, 212, 0.28) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Patrón diagonal técnico estilo Cyber-Brutalism */
+.bg-hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(111, 96, 159, 0.14) 6px,
+    rgba(111, 96, 159, 0.14) 8px
+  );
+}
+
+/* Barra de progreso segmentada (inspirada en System Status) */
+.bg-segmented-bar {
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0,
+    currentColor 4px,
+    transparent 4px,
+    transparent 7px
+  );
+}
+
+/* ===== Modo oscuro: invierte cada escala (50 pasa a 950, 100 a 900, etc.) ===== */
+:root.dark {
+  color-scheme: dark;
+  --color-white: #15151e;
+  --color-black-50: #002424;
+  --color-black-100: #003333;
+  --color-black-200: #006666;
+  --color-black-300: #009999;
+  --color-black-400: #00cccc;
+  --color-black-500: #00ffff;
+  --color-black-600: #33ffff;
+  --color-black-700: #66ffff;
+  --color-black-800: #99ffff;
+  --color-black-900: #ccffff;
+  --color-black-950: #e5ffff;
+  --color-space-indigo-50: #0f0d16;
+  --color-space-indigo-100: #161320;
+  --color-space-indigo-200: #2c2640;
+  --color-space-indigo-300: #423960;
+  --color-space-indigo-400: #584d80;
+  --color-space-indigo-500: #6f609f;
+  --color-space-indigo-600: #8b80b3;
+  --color-space-indigo-700: #a89fc6;
+  --color-space-indigo-800: #c5bfd9;
+  --color-space-indigo-900: #e2dfec;
+  --color-space-indigo-950: #f1eff5;
+  --color-dusty-grape-50: #0f0f15;
+  --color-dusty-grape-100: #15151e;
+  --color-dusty-grape-200: #2b2b3b;
+  --color-dusty-grape-300: #404059;
+  --color-dusty-grape-400: #565676;
+  --color-dusty-grape-500: #6b6b94;
+  --color-dusty-grape-600: #8989a9;
+  --color-dusty-grape-700: #a6a6bf;
+  --color-dusty-grape-800: #c4c4d4;
+  --color-dusty-grape-900: #e1e1ea;
+  --color-dusty-grape-950: #f0f0f4;
+  --color-pale-sky-50: #0c1118;
+  --color-pale-sky-100: #111822;
+  --color-pale-sky-200: #213045;
+  --color-pale-sky-300: #324867;
+  --color-pale-sky-400: #42608a;
+  --color-pale-sky-500: #5378ac;
+  --color-pale-sky-600: #7593bd;
+  --color-pale-sky-700: #98aecd;
+  --color-pale-sky-800: #bac9de;
+  --color-pale-sky-900: #dde4ee;
+  --color-pale-sky-950: #eef2f7;
+  --color-white-50: #1b0912;
+  --color-white-100: #260d1a;
+  --color-white-200: #4d1933;
+  --color-white-300: #73264d;
+  --color-white-400: #993366;
+  --color-white-500: #bf4080;
+  --color-white-600: #cc6699;
+  --color-white-700: #d98cb3;
+  --color-white-800: #e6b3cc;
+  --color-white-900: #f2d9e6;
+  --color-white-950: #f9ecf2;
+}
+
+:root.dark .bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(196, 196, 212, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(196, 196, 212, 0.07) 1px, transparent 1px);
+}

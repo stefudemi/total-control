@@ -4,7 +4,7 @@ from .roles import is_admin, is_staff_member
 
 
 class IsAdmin(BasePermission):
-    """Solo administradores (is_staff)."""
+    """Solo administradores (grupo Administradores)."""
 
     message = 'Se requieren permisos de administrador.'
 

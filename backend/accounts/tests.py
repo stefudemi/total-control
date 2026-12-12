@@ -3,13 +3,15 @@ from django.contrib.auth.models import Group
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
-from .roles import EMPLOYEES_GROUP
+from .roles import ADMINS_GROUP, EMPLOYEES_GROUP
 
 User = get_user_model()
 
 
 def make_admin(username='admin', **kwargs):
-    return User.objects.create_user(username, password='pass1234', is_staff=True, **kwargs)
+    user = User.objects.create_user(username, password='pass1234', is_staff=True, **kwargs)
+    user.groups.add(Group.objects.get(name=ADMINS_GROUP))
+    return user
 
 
 def make_employee(username='empleado', **kwargs):
@@ -23,6 +25,21 @@ class AuthTests(APITestCase):
 
     def test_grupo_empleados_existe(self):
         self.assertTrue(Group.objects.filter(name=EMPLOYEES_GROUP).exists())
+
+    def test_grupo_administradores_existe(self):
+        self.assertTrue(Group.objects.filter(name=ADMINS_GROUP).exists())
+
+    def test_rol_sale_del_grupo_y_no_de_is_staff(self):
+        sin_rol = User.objects.create_user('staff', password='pass1234', is_staff=True)
+        self.client.force_authenticate(sin_rol)
+        self.assertEqual(self.client.get('/api/users/').status_code, 403)
+        sin_rol.groups.add(Group.objects.get(name=ADMINS_GROUP))
+        self.assertEqual(self.client.get('/api/users/').status_code, 200)
+
+    def test_superusuario_es_admin(self):
+        root = User.objects.create_superuser('root', password='pass1234')
+        self.client.force_authenticate(root)
+        self.assertEqual(self.client.get('/api/auth/me/').data['role'], 'admin')
 
     def test_login_ok(self):
         make_employee(first_name='Ana', last_name='Pérez')

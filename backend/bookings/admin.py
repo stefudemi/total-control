@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Booking
+from .models import Booking, BookingStatus
 
 
 @admin.register(Booking)
@@ -9,3 +9,8 @@ class BookingAdmin(admin.ModelAdmin):
     list_filter = ('status', 'court')
     date_hierarchy = 'start_at'
     raw_id_fields = ('client',)
+
+
+@admin.register(BookingStatus)
+class BookingStatusAdmin(admin.ModelAdmin):
+    list_display = ('code', 'name')

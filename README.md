@@ -3,7 +3,7 @@
 Sistema web de gestión de turnos y canchas de pádel. Trabajo Final Integrador – Tecnicatura Universitaria en Programación, UTN-FRLP.
 
 ## Stack
-Python · Django · Django REST Framework · PostgreSQL · React · JavaScript · HTML5/CSS3 · Git.
+Python - Django - Django REST Framework - PostgreSQL - React - JavaScript - HTML5/CSS3 · Git.
 
 ## Requisitos
 Python 3.11+, Node.js 20+, PostgreSQL 15+.
@@ -18,10 +18,10 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env           # completar SECRET_KEY y DB_PASSWORD
 python manage.py migrate
-python manage.py createsuperuser
-python manage.py seed_demo         # datos de demo (requiere DEMO_PASSWORD en .env)
+python manage.py createsuperuser #crear superusuario en backend
+python manage.py seed_demo         # datos de demo (requiere DEMO_PASSWORD en .env, en este caso usamos "1234")
 python manage.py runserver
-python manage.py test            # ejecutar tests
+python manage.py test            # ejecutar los tests
 ```
 
 ### Base de datos
@@ -32,7 +32,8 @@ CREATE DATABASE total_control OWNER total_control;
 ```
 
 
-`seed_demo` es idempotente: crea 4 canchas, 15 clientes, reservas de la semana y el empleado `empleado_demo` (contraseña = `DEMO_PASSWORD`).
+
+`seed_demo` crea 4 canchas, 15 clientes, reservas de la semana y el empleado `empleado_demo` (contraseña = "1234") para poder iniciar sesion.
 
 Contrato de la API: [docs/API.md](docs/API.md).
 
@@ -41,5 +42,5 @@ Contrato de la API: [docs/API.md](docs/API.md).
 Gestión de canchas • Gestión de turnos sin superposición • Clientes • Panel administrativo • Autenticación de staff.
 
 ## Documentación
-- [Arquitectura](docs/ARQUITECTURA.md) · [Modelo de datos](docs/MODELO_DATOS.md) · [Roadmap](docs/ROADMAP.md)
+- [Arquitectura](docs/ARQUITECTURA.md) · [Frontend](docs/FRONTEND.md) · [Modelo de datos](docs/MODELO_DATOS.md) · [Roadmap](docs/ROADMAP.md)
 - [Contexto del proyecto](PROJECT_CONTEXT.md) · [Changelog](CHANGELOG.md) · [Documentos TFI](docs/tfi/)

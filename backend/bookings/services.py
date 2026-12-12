@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from clients.models import Client, normalize_phone
 from courts.models import Court
-from courts.services import SLOT_MINUTES
+from courts.services import SLOT_MINUTES, get_schedule
 
 from .models import Booking
 
@@ -58,15 +58,18 @@ def _validate(court, start_at, duration_minutes, now):
     # RN5
     if start_at < now:
         raise BookingError('No se puede reservar en el pasado.')
-    # RN8
+    # RN8: dentro del horario de la cancha para ese día de la semana
+    schedule = get_schedule(court, local_start.date())
+    if schedule is None:
+        raise BookingError('La cancha no abre ese día.')
     tz = timezone.get_current_timezone()
     local_end = local_start + timedelta(minutes=duration_minutes)
-    opening = datetime.combine(local_start.date(), court.opening_time, tzinfo=tz)
-    closing = datetime.combine(local_start.date(), court.closing_time, tzinfo=tz)
+    opening = datetime.combine(local_start.date(), schedule.opening_time, tzinfo=tz)
+    closing = datetime.combine(local_start.date(), schedule.closing_time, tzinfo=tz)
     if local_start < opening or local_end > closing:
         raise BookingError(
             'La reserva debe estar dentro del horario de la cancha '
-            f'({court.opening_time:%H:%M} a {court.closing_time:%H:%M}).'
+            f'({schedule.opening_time:%H:%M} a {schedule.closing_time:%H:%M}).'
         )
 
 
@@ -123,9 +126,9 @@ def cancel_booking(booking, user=None) -> Booking:
     """Cancela una reserva confirmada (RN6: no se borra)."""
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
-        if booking.status != Booking.Status.CONFIRMED:
+        if booking.status_id != Booking.Status.CONFIRMED:
             raise BookingError('La reserva ya está cancelada.')
-        booking.status = Booking.Status.CANCELLED
+        booking.status_id = Booking.Status.CANCELLED
         booking.cancelled_by = user
         booking.cancelled_at = timezone.now()
         booking.save(update_fields=['status', 'cancelled_by', 'cancelled_at', 'updated_at'])

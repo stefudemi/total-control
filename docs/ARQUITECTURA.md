@@ -12,7 +12,7 @@ React (Vite)  ──JSON──▶  Django + DRF (API)  ──ORM──▶  Postg
 
 - **Frontend:** solo muestra datos y llama a la API. No tiene lógica de negocio.
 - **Backend:** acá viven todas las reglas. Cada app tiene sus `models`, `serializers`, `services`, `views` y `tests`.
-- **Login:** con token de DRF. Hay dos roles: administrador (`is_staff`) y empleado (grupo "Empleados").
+- **Login:** con token de DRF. Hay dos roles, guardados como grupos de Django: "Administradores" y "Empleados".
 
 Como todo pasa por la API, si más adelante sumamos una app móvil o reservas públicas, se pueden reutilizar los mismos endpoints.
 
@@ -21,16 +21,16 @@ Como todo pasa por la API, si más adelante sumamos una app móvil o reservas p�
 | App | Qué hace |
 |---|---|
 | `accounts` | Login, logout, usuarios y roles |
-| `courts` | Canchas, horarios y disponibilidad |
+| `courts` | Canchas, tipos de cancha, horarios por día, tarifas y disponibilidad |
 | `clients` | Datos e historial de clientes |
-| `bookings` | Reservas, control de superposición y cancelación |
+| `bookings` | Reservas, estados, control de superposición, cancelación y agenda |
 
 El diagrama de módulos está en `docs/tfi/diagramas/modulos.png`.
 
 ## Reglas principales
 
 - No puede haber dos reservas confirmadas que se pisen en la misma cancha. Dos turnos seguidos sí se permiten.
-- No se reserva en el pasado, ni en una cancha inactiva, ni fuera de su horario.
+- No se reserva en el pasado, ni en una cancha inactiva, ni fuera de su horario para ese día de la semana.
 - Los turnos duran entre 30 y 180 minutos, en bloques de 30.
 - Cancelar no borra la reserva: cambia el estado y libera el horario.
 - No se puede desactivar una cancha que tenga reservas futuras.

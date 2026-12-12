@@ -1,6 +1,7 @@
-"""Carga datos de demostración (idempotente): canchas, clientes, reservas y un empleado."""
+"""Carga datos de demostración (idempotente): canchas, horarios, tarifas, clientes, reservas y un empleado."""
 import random
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 
 from decouple import config
 from django.contrib.auth import get_user_model
@@ -11,13 +12,21 @@ from django.utils import timezone
 from accounts.roles import EMPLOYEES_GROUP
 from bookings.services import BookingError, create_booking
 from clients.models import Client
-from courts.models import Court
+from courts.models import Court, CourtSchedule, CourtType, Rate
 
 COURTS = [
-    ('Cancha 1', Court.CourtType.COVERED),
-    ('Cancha 2', Court.CourtType.COVERED),
-    ('Cancha 3', Court.CourtType.UNCOVERED),
-    ('Cancha 4', Court.CourtType.UNCOVERED),
+    ('Cancha 1', CourtType.COVERED),
+    ('Cancha 2', CourtType.COVERED),
+    ('Cancha 3', CourtType.UNCOVERED),
+    ('Cancha 4', CourtType.UNCOVERED),
+]
+
+# (tipo, desde, hasta, precio por hora)
+RATES = [
+    (CourtType.COVERED, time(9, 0), time(18, 0), Decimal('20000')),
+    (CourtType.COVERED, time(18, 0), time(23, 0), Decimal('26000')),
+    (CourtType.UNCOVERED, time(9, 0), time(18, 0), Decimal('16000')),
+    (CourtType.UNCOVERED, time(18, 0), time(23, 0), Decimal('21000')),
 ]
 
 CLIENTS = [
@@ -39,6 +48,7 @@ class Command(BaseCommand):
             raise CommandError('Definí DEMO_PASSWORD en el archivo .env.')
 
         courts = [self._court(name, kind) for name, kind in COURTS]
+        self._rates()
         clients = [self._client(i, first, last) for i, (first, last) in enumerate(CLIENTS)]
         user = self._employee(password)
         created = self._bookings(courts, clients, user)
@@ -48,13 +58,20 @@ class Command(BaseCommand):
         ))
 
     def _court(self, name, kind):
-        court, _ = Court.objects.get_or_create(
-            name=name,
-            defaults={
-                'court_type': kind, 'opening_time': time(9, 0), 'closing_time': time(23, 0),
-            },
-        )
+        court, created = Court.objects.get_or_create(name=name, defaults={'court_type_id': kind})
+        if created:
+            CourtSchedule.objects.bulk_create([
+                CourtSchedule(court=court, weekday=day, opening_time=time(9, 0), closing_time=time(23, 0))
+                for day in range(7)
+            ])
         return court
+
+    def _rates(self):
+        for kind, start, end, price in RATES:
+            Rate.objects.get_or_create(
+                court_type_id=kind, start_time=start, end_time=end,
+                defaults={'price_per_hour': price, 'valid_from': date(2026, 1, 1)},
+            )
 
     def _client(self, index, first, last):
         client, _ = Client.objects.get_or_create(
