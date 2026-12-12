@@ -16,30 +16,28 @@ export default function Footer() {
             </span>
             <span className="font-display text-xl font-extrabold uppercase tracking-tight">Total_Control</span>
           </div>
-          <p className="mt-3 text-sm text-dusty-grape-600">Reserva de turnos de pádel, simple y sin vueltas.</p>
+          <p className="mt-3 text-sm text-dusty-grape-600">Gestión de turnos y canchas de pádel para el personal del complejo.</p>
         </div>
 
         {/* Navegación */}
         <nav aria-label="Pie de página" className="p-6">
           <p className={titulo}>Navegación</p>
           <ul className="mt-3">
-            <li><Link to="/" className={enlace}>Reservar</Link></li>
-            <li><Link to="/mis-turnos" className={enlace}>Mis Turnos</Link></li>
-            <li><Link to="/#availability-board" className={enlace}>Ver horarios</Link></li>
+            <li><Link to="/" className={enlace}>Agenda</Link></li>
+            <li><Link to="/reservas" className={enlace}>Reservas</Link></li>
+            <li><Link to="/clientes" className={enlace}>Clientes</Link></li>
+            <li><Link to="/canchas" className={enlace}>Canchas</Link></li>
           </ul>
         </nav>
 
         {/* Club */}
         <div className="p-6">
-          <p className={titulo}>Club</p>
+          <p className={titulo}>Complejo</p>
           <p className="mt-3 font-mono text-xs leading-6">
-            HORARIO: 08:00 — 23:30 hs
+            COMPLEJO TOTAL PÁDEL
             <br />
-            TEL: 11 0000-0000
+            Uso interno del personal
           </p>
-          <Link to="/admin" className="mt-3 inline-block font-mono text-[11px] text-dusty-grape-500 underline hover:text-space-indigo-950">
-            Acceso Staff
-          </Link>
         </div>
       </div>
 
@@ -49,7 +47,7 @@ export default function Footer() {
           <span className="size-2 border border-black-700 bg-black-400" />
           Sistema operativo
         </div>
-        <div className={`${celda} bg-space-indigo-600 font-bold text-white`}>&gt; Portal de reservas_</div>
+        <div className={`${celda} bg-space-indigo-600 font-bold text-white`}>&gt; Panel del personal_</div>
         <div className={`${celda} bg-dusty-grape-50`}>Club: Total_Control</div>
       </div>
     </footer>

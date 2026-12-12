@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 
 const links = [
-  { to: '/', label: 'Reservar' },
-  { to: '/mis-turnos', label: 'Mis Turnos' },
+  { to: '/', label: 'Agenda' },
+  { to: '/reservas', label: 'Reservas' },
+  { to: '/clientes', label: 'Clientes' },
+  { to: '/canchas', label: 'Canchas' },
+  { to: '/usuarios', label: 'Usuarios', soloAdmin: true },
 ]
 
 function useTema() {
@@ -20,8 +24,10 @@ function useTema() {
   return [oscuro, alternar]
 }
 
-export default function Navbar({ pistasActivas = 4 }) {
+export default function Navbar() {
   const [oscuro, alternarTema] = useTema()
+  const { usuario, esAdmin, logout } = useAuth()
+  const visibles = links.filter((l) => !l.soloAdmin || esAdmin)
   const hoy = new Date().toLocaleDateString('es-AR', {
     day: '2-digit',
     month: '2-digit',
@@ -31,7 +37,7 @@ export default function Navbar({ pistasActivas = 4 }) {
     <header className="sticky top-0 z-40 border-b border-dusty-grape-200 bg-dusty-grape-50/95 backdrop-blur-xs">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
         {/* Marca */}
-        <Link to="/" aria-label="Total Control, inicio" className="flex shrink-0 items-center gap-2.5">
+        <Link to="/" aria-label="Total Control, agenda" className="flex shrink-0 items-center gap-2.5">
           <span className="grid size-7 place-items-center border border-[#33ffff]/40 bg-[#0f0d16] font-mono text-[11px] font-bold text-[#33ffff]">
             TC
           </span>
@@ -42,7 +48,7 @@ export default function Navbar({ pistasActivas = 4 }) {
 
         {/* Navegación */}
         <nav className="flex items-center font-mono text-[11px] uppercase tracking-wider sm:text-xs">
-          {links.map((link, i) => (
+          {visibles.map((link, i) => (
             <div key={link.to} className="flex items-center">
               {i > 0 && <span className="px-1 text-dusty-grape-400 sm:px-2">/</span>}
               <NavLink
@@ -66,9 +72,8 @@ export default function Navbar({ pistasActivas = 4 }) {
             <p>
               Hoy: <strong className="text-space-indigo-950">{hoy}</strong>
             </p>
-            <p className="flex items-center justify-end gap-1">
-              <span className="size-2 border border-black-700 bg-black-400" />
-              Pistas: <strong className="text-space-indigo-950">{pistasActivas} ACT</strong>
+            <p>
+              {usuario?.username} · <strong className="text-space-indigo-950">{esAdmin ? 'ADMIN' : 'EMPLEADO'}</strong>
             </p>
           </div>
 
@@ -91,16 +96,13 @@ export default function Navbar({ pistasActivas = 4 }) {
             </svg>
           </button>
 
-          <Link
-            to="/#availability-board"
-            aria-label="Ver turnos"
+          <button
+            type="button"
+            onClick={logout}
             className="flex h-9 items-center gap-2 whitespace-nowrap bg-space-indigo-950 px-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-space-indigo-600 sm:px-4"
           >
-            <span className="hidden sm:inline">Ver Turnos</span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-              <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" />
-            </svg>
-          </Link>
+            Salir
+          </button>
         </div>
       </div>
     </header>

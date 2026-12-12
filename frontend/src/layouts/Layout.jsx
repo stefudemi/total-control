@@ -1,21 +1,15 @@
-import { Outlet } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import { Outlet } from 'react-router-dom'
+import Footer from '../components/Footer'
+import Navbar from '../components/Navbar'
 
-function Layout() {
+export default function Layout() {
   return (
-    <div>
-      <nav>
-        <Navbar />
-      </nav>
-      <div>
+    <div className="flex min-h-dvh flex-col">
+      <Navbar />
+      <div className="flex-1">
         <Outlet />
       </div>
-      <footer>
-        <Footer />
-      </footer>
+      <Footer />
     </div>
-  );
+  )
 }
-
-export default Layout;
