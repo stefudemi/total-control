@@ -14,16 +14,11 @@ from clients.models import Client
 from clients.tests import make_client
 from courts.models import Court
 from courts.services import get_day_slots
+from courts.tests import make_court
 
 from . import services
 from .models import Booking
 from .services import BookingError, cancel_booking, create_booking
-
-
-def make_court(**kwargs):
-    data = dict(name='Cancha 1', opening_time=time(9, 0), closing_time=time(23, 0))
-    data.update(kwargs)
-    return Court.objects.create(**data)
 
 
 def day(offset):
@@ -56,7 +51,7 @@ class BookingServiceTests(TestCase):
     def test_crear_reserva_calcula_fin_y_guarda_auditoria(self):
         booking = book(self.court, self.client_obj, minutes=90, created_by=self.user)
         self.assertEqual(booking.end_at, at(1, 19, 30))
-        self.assertEqual(booking.status, Booking.Status.CONFIRMED)
+        self.assertEqual(booking.status_id, Booking.Status.CONFIRMED)
         self.assertEqual(booking.created_by, self.user)
         self.assertIsNone(booking.cancelled_by)
 
@@ -135,7 +130,7 @@ class BookingServiceTests(TestCase):
         first = book(self.court, self.client_obj)
         cancel_booking(first, self.user)
         again = book(self.court, self.client_obj)
-        self.assertEqual(again.status, Booking.Status.CONFIRMED)
+        self.assertEqual(again.status_id, Booking.Status.CONFIRMED)
 
     def test_cliente_nuevo_y_reutilizado(self):
         data = {'first_name': 'Ana', 'last_name': 'López', 'phone': '+54 221 555-0000'}
@@ -176,10 +171,25 @@ class BookingServiceTests(TestCase):
         booking = book(self.court, self.client_obj)
         cancel_booking(booking, self.user)
         booking.refresh_from_db()
-        self.assertEqual(booking.status, Booking.Status.CANCELLED)
+        self.assertEqual(booking.status_id, Booking.Status.CANCELLED)
         self.assertEqual(booking.cancelled_by, self.user)
         self.assertIsNotNone(booking.cancelled_at)
         self.assertEqual(Booking.objects.count(), 1)
+
+    def test_rechaza_dia_en_que_la_cancha_no_abre(self):
+        closed_day = (day(1).weekday() + 1) % 7
+        court = make_court(name='Cancha 2', days=[d for d in range(7) if d != closed_day])
+        with self.assertRaisesMessage(BookingError, 'no abre ese día'):
+            book(court, self.client_obj, offset=2)
+
+    def test_respeta_el_horario_del_dia(self):
+        court = make_court(name='Cancha 2', days=[], opening_time=time(9, 0))
+        court.schedules.create(
+            weekday=day(1).weekday(), opening_time=time(9, 0), closing_time=time(12, 0)
+        )
+        with self.assertRaisesMessage(BookingError, '09:00 a 12:00'):
+            book(court, self.client_obj, hour=11, minutes=90)
+        self.assertEqual(book(court, self.client_obj, hour=11).end_at, at(1, 12))
 
     def test_cancelar_dos_veces(self):
         booking = book(self.court, self.client_obj)
@@ -209,7 +219,7 @@ class BookingConstraintTests(TestCase):
     def test_bd_permite_contiguas_y_solapadas_si_una_esta_cancelada(self):
         self.make(at(1, 18), 60)
         self.make(at(1, 19), 60)
-        self.make(at(1, 18), 60, status=Booking.Status.CANCELLED)
+        self.make(at(1, 18), 60, status_id=Booking.Status.CANCELLED)
         self.assertEqual(Booking.objects.count(), 3)
 
     def test_bd_rechaza_duracion_no_positiva(self):

@@ -14,10 +14,32 @@ class TsTzRange(Func):
     output_field = DateTimeRangeField()
 
 
+class BookingStatus(models.Model):
+    """Estado posible de una reserva (catálogo).
+
+    La clave es el código, así la restricción de exclusión puede filtrar por
+    `status='confirmed'` sin unir tablas.
+    """
+
+    code = models.SlugField('código', max_length=20, primary_key=True)
+    name = models.CharField('nombre', max_length=50, unique=True)
+    description = models.TextField('descripción', blank=True)
+
+    class Meta:
+        ordering = ['code']
+        verbose_name = 'estado de reserva'
+        verbose_name_plural = 'estados de reserva'
+
+    def __str__(self):
+        return self.name
+
+
 class Booking(models.Model):
     """Reserva de una cancha por un cliente."""
 
     class Status(models.TextChoices):
+        """Códigos de los estados que usan las reglas de negocio."""
+
         CONFIRMED = 'confirmed', 'Confirmada'
         CANCELLED = 'cancelled', 'Cancelada'
 
@@ -30,8 +52,9 @@ class Booking(models.Model):
     start_at = models.DateTimeField('inicio')
     duration_minutes = models.PositiveIntegerField('duración (minutos)')
     end_at = models.DateTimeField('fin', editable=False)
-    status = models.CharField(
-        'estado', max_length=20, choices=Status.choices, default=Status.CONFIRMED
+    status = models.ForeignKey(
+        BookingStatus, on_delete=models.PROTECT, related_name='bookings',
+        default=Status.CONFIRMED.value, verbose_name='estado',
     )
     notes = models.TextField('notas', blank=True)
     created_by = models.ForeignKey(

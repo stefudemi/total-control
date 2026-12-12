@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsStaffMember
 from courts.models import Court
-from courts.services import get_day_bookings, get_day_slots
+from courts.services import get_day_bookings, get_day_slots, get_schedule
 
 from .models import Booking
 from .serializers import (
@@ -90,7 +90,11 @@ class AgendaView(APIView):
         query = AgendaQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         day = query.validated_data['date']
-        courts = list(Court.objects.filter(is_active=True))
+        courts = list(
+            Court.objects.filter(is_active=True)
+            .select_related('court_type')
+            .prefetch_related('schedules')
+        )
         bookings = get_day_bookings(day, courts=courts)
         by_court = {court.id: [] for court in courts}
         for booking in bookings:
@@ -101,12 +105,13 @@ class AgendaView(APIView):
                 {
                     'id': court.id,
                     'name': court.name,
-                    'court_type': court.court_type,
-                    'opening_time': court.opening_time,
-                    'closing_time': court.closing_time,
+                    'court_type': court.court_type_id,
+                    'court_type_name': court.court_type.name,
+                    'opening_time': schedule.opening_time if schedule else None,
+                    'closing_time': schedule.closing_time if schedule else None,
                     'slots': get_day_slots(court, day, bookings=by_court[court.id]),
                     'bookings': BookingSerializer(by_court[court.id], many=True).data,
                 }
-                for court in courts
+                for court, schedule in ((c, get_schedule(c, day)) for c in courts)
             ],
         })

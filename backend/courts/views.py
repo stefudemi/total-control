@@ -4,8 +4,13 @@ from rest_framework.response import Response
 
 from accounts.permissions import IsAdminOrReadOnlyStaff
 
-from .models import Court
-from .serializers import AvailabilityQuerySerializer, CourtSerializer
+from .models import Court, CourtType, Rate
+from .serializers import (
+    AvailabilityQuerySerializer,
+    CourtSerializer,
+    CourtTypeSerializer,
+    RateSerializer,
+)
 from .services import CourtError, deactivate_court, get_day_slots
 
 
@@ -18,7 +23,7 @@ class CourtViewSet(
 ):
     """CRUD de canchas (sin borrado: se desactivan)."""
 
-    queryset = Court.objects.all()
+    queryset = Court.objects.select_related('court_type').prefetch_related('schedules')
     serializer_class = CourtSerializer
     permission_classes = [IsAdminOrReadOnlyStaff]
 
@@ -27,6 +32,9 @@ class CourtViewSet(
         active = self.request.query_params.get('active')
         if active is not None:
             qs = qs.filter(is_active=active.lower() in ('1', 'true'))
+        court_type = self.request.query_params.get('court_type')
+        if court_type:
+            qs = qs.filter(court_type_id=court_type)
         return qs
 
     @action(detail=True, methods=['post'])
@@ -57,3 +65,41 @@ class CourtViewSet(
             'is_active': court.is_active,
             'slots': get_day_slots(court, day),
         })
+
+
+class CourtTypeViewSet(
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Tipos de cancha: lectura para el personal, alta y edición solo admin."""
+
+    queryset = CourtType.objects.all()
+    serializer_class = CourtTypeSerializer
+    permission_classes = [IsAdminOrReadOnlyStaff]
+
+
+class RateViewSet(
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Tarifas por tipo de cancha y franja horaria (sin borrado: se desactivan)."""
+
+    queryset = Rate.objects.select_related('court_type')
+    serializer_class = RateSerializer
+    permission_classes = [IsAdminOrReadOnlyStaff]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        court_type = self.request.query_params.get('court_type')
+        if court_type:
+            qs = qs.filter(court_type_id=court_type)
+        active = self.request.query_params.get('active')
+        if active is not None:
+            qs = qs.filter(is_active=active.lower() in ('1', 'true'))
+        return qs

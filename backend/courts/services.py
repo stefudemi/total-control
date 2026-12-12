@@ -28,19 +28,33 @@ def get_day_bookings(day: date, court=None, courts=None):
     return list(qs.order_by('start_at'))
 
 
+def get_schedule(court, day: date):
+    """Horario de la cancha para el día de la semana de `day` (None si cierra).
+
+    Recorre `court.schedules.all()` para aprovechar un `prefetch_related`.
+    """
+    weekday = day.weekday()
+    return next((s for s in court.schedules.all() if s.weekday == weekday), None)
+
+
 def get_day_slots(court, day: date, bookings=None) -> list[dict]:
     """Devuelve los turnos de SLOT_MINUTES de la cancha para un día.
 
-    Un turno está disponible si la cancha está activa y no lo cubre una reserva
-    confirmada; los ocupados incluyen `booking_id`. `bookings` permite pasar las
-    reservas ya cargadas de esa cancha (evita una consulta por cancha).
+    Los turnos salen del horario de la cancha para ese día de la semana; si ese
+    día no abre, no hay turnos. Un turno está disponible si la cancha está activa
+    y no lo cubre una reserva confirmada; los ocupados incluyen `booking_id`.
+    `bookings` permite pasar las reservas ya cargadas de esa cancha (evita una
+    consulta por cancha).
     """
+    schedule = get_schedule(court, day)
+    if schedule is None:
+        return []
     if bookings is None:
         bookings = get_day_bookings(day, court=court)
     tz = timezone.get_current_timezone()
     slots = []
-    current = datetime.combine(day, court.opening_time)
-    closing = datetime.combine(day, court.closing_time)
+    current = datetime.combine(day, schedule.opening_time)
+    closing = datetime.combine(day, schedule.closing_time)
     step = timedelta(minutes=SLOT_MINUTES)
     while current + step <= closing:
         slot_start = timezone.make_aware(current, tz)
