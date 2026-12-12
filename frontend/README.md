@@ -1,16 +1,28 @@
-# React + Vite
+# Total Control — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interfaz web (React + Vite + Tailwind) para el personal del complejo. Consume la API REST de Django (`../backend`); el contrato está en [docs/API.md](../docs/API.md) y la descripción del frontend en [docs/FRONTEND.md](../docs/FRONTEND.md).
 
-Currently, two official plugins are available:
+## Puesta en marcha
+```bash
+cd frontend
+npm install
+copy .env.example .env      # VITE_API_URL=http://localhost:8000/api
+npm run dev                 # http://localhost:5173
+```
+El backend debe estar corriendo y permitir el origen `http://localhost:5173` (`CORS_ALLOWED_ORIGINS`).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Scripts
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Compilación de producción en `dist/` |
+| `npm run lint` | ESLint |
+| `npm test` | Pruebas unitarias (Vitest) |
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Prueba de integración contra el backend real
+Con el backend en marcha y los datos de `seed_demo`:
+```bash
+E2E_EMPLEADO=empleado_demo E2E_EMPLEADO_PASS=<DEMO_PASSWORD> \
+E2E_ADMIN=<usuario admin> E2E_ADMIN_PASS=<clave> npm test
+```
+Sin esas variables la prueba de integración se omite. Usar una base de datos de desarrollo: la prueba crea y cancela una reserva y crea una cancha.

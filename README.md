@@ -35,11 +35,18 @@ Las reservas usan una restricción de exclusión que requiere la extensión `btr
 Contrato de la API: [docs/API.md](docs/API.md).
 
 ### Frontend
-_Se completará en la Etapa 2._
+```bash
+cd frontend
+npm install
+copy .env.example .env     # VITE_API_URL=http://localhost:8000/api
+npm run dev                # http://localhost:5173
+npm test                   # pruebas del frontend
+```
+Ingresar con `empleado_demo` (contraseña = `DEMO_PASSWORD`) o con el superusuario creado. Detalle en [frontend/README.md](frontend/README.md) y [docs/FRONTEND.md](docs/FRONTEND.md).
 
 ## Funcionalidades (MVP)
 Gestión de canchas · Gestión de turnos sin superposición · Clientes · Panel administrativo · Autenticación de staff.
 
 ## Documentación
-- [Arquitectura](docs/ARQUITECTURA.md) · [Modelo de datos](docs/MODELO_DATOS.md) · [Roadmap](docs/ROADMAP.md)
+- [Arquitectura](docs/ARQUITECTURA.md) · [Frontend](docs/FRONTEND.md) · [Modelo de datos](docs/MODELO_DATOS.md) · [Roadmap](docs/ROADMAP.md)
 - [Contexto del proyecto](PROJECT_CONTEXT.md) · [Changelog](CHANGELOG.md) · [Documentos TFI](docs/tfi/)
